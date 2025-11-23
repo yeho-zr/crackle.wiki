@@ -12,13 +12,13 @@
 
 * Type Rules Description
 
-| User Group Type   | Member Format Requirement                     | Example                                     |
-|---------|----------------------------|----------------------------------------|
-| DEFAULT | Generic identifier (no specific user defined)          | ["default"]                    |
-| MSISND  | 11-digit mobile number (numbers only)             | ["18612345432", "13987654321"]         |
-| SRC_IP  | IPv4 address format (xxx.xxx.xxx.xxx) | ["192.168.100.200", "10.0.0.5"]        |
-| IMEI    | 15-digit number (International Mobile Equipment Identity standard)        | ["351265439874567", "861234567890123"] |
-| BTS     | Base station identifier (numbers only, typically 12-15 digits)       | ["4600112348765", "4600298765432"]     |
+| User Group Type | Member Format Requirement                                          | Example                                |
+| --------------- | ------------------------------------------------------------------ | -------------------------------------- |
+| DEFAULT         | Generic identifier (no specific user defined)                      | ["default"]                            |
+| MSISND          | (9-11)-digit mobile number (numbers only)                          | ["18612345432", "13987654321"]         |
+| SRC_IP          | IPv4 address format (xxx.xxx.xxx.xxx)                              | ["192.168.100.200", "10.0.0.5"]        |
+| IMEI            | 15-digit number (International Mobile Equipment Identity standard) | ["351265439874567", "861234567890123"] |
+| BTS             | Base station identifier (numbers only, typically 12-15 digits)     | ["4600112348765", "4600298765432"]     |
 
 * Interface Examples
 1. Add User Group
@@ -57,7 +57,7 @@
 >   }
 > }`
 
-### Service Template Maintenance Interface Information
+### Service Template Interface Information
 * Interface Name: Add/Delete Service Template
 * Function Description: Bind service templates to user groups. Each call can only bind one service template to one user group. For one-to-many scenarios, call this interface multiple times.
 
