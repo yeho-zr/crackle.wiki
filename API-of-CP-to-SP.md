@@ -1,28 +1,27 @@
-### 用户组维护接口信息
-* 接口名称：新增/删除目标用户组
-* 功能描述：每次请求仅能操作一种类型的用户组成员，支持的用户组类型为 DEFAULT、MSISND、SRC_IP、IMEI、BTS
+### User Group  Interface Information
+* Interface Name: Add/Delete Target User Group
+* Function Description: Each request can only operate one type of user group members. Supported user group types are DEFAULT, MSISND, SRC_IP, IMEI, BTS
 
-| 字段名| 类型|是否必填 | 说明                                                                       |
-|------------|-------|------|--------------------------------------------------------------------------|
-| operation  | int   | 是    | 操作类型（枚举值）：<br>1. ADD（新增对象用户组）<br>2. DELETE（删除对象用户组）                      |
-| type       | int   | 是    | 用户组类型（枚举值）：<br>1. MSISND<br>2. SRC_IP<br>3. IMEI<br>4. BTS |
-| group      | int   | 是    | 用户组ID                                                                    |
-| group_type | int   | 是    | 用户组类型（枚举值）：<br>1. DEFAULT<br>2. EXPRESSION                               |
-| members    | array | 否    | 成员列表，元素格式需符合对应类型的规则（见下方 “类型规则”）                                          |
+| Field Name | Type  | Required | Description                                                                                        |
+| ---------- | ----- | -------- | -------------------------------------------------------------------------------------------------- |
+| operation  | int   | Yes      | Operation Type (enum):<br>1. ADD (Add target user group)<br>2. DELETE (Delete target user group)   |
+| type       | int   | Yes      | User Group Type (enum):<br>1. MSISND<br>2. SRC_IP<br>3. IMEI<br>4. BTS                             |
+| group      | int   | Yes      | User Group ID                                                                                      |
+| group_type | int   | Yes      | User Group Type (enum):<br>1. DEFAULT<br>2. EXPRESSION                                             |
+| members    | array | No       | Member list, element format must comply with the corresponding type rules (see "Type Rules" below) |
 
+* Type Rules Description
 
-* 类型规则说明
-
-| 用户组类型   | 成员格式要求                     | 示例                                     |
+| User Group Type   | Member Format Requirement                     | Example                                     |
 |---------|----------------------------|----------------------------------------|
-| DEFAULT | 通用标识（未制定明确用户）          | ["default"]                    |
-| MSISND  | 11 位移动手机号（纯数字）             | ["18612345432", "13987654321"]         |
-| SRC_IP  | IPv4 地址格式（xxx.xxx.xxx.xxx） | ["192.168.100.200", "10.0.0.5"]        |
-| IMEI    | 15 位数字（国际移动设备识别码标准）        | ["351265439874567", "861234567890123"] |
-| BTS     | 基站标识（纯数字，通常 12-15 位）       | ["4600112348765", "4600298765432"]     |
+| DEFAULT | Generic identifier (no specific user defined)          | ["default"]                    |
+| MSISND  | 11-digit mobile number (numbers only)             | ["18612345432", "13987654321"]         |
+| SRC_IP  | IPv4 address format (xxx.xxx.xxx.xxx) | ["192.168.100.200", "10.0.0.5"]        |
+| IMEI    | 15-digit number (International Mobile Equipment Identity standard)        | ["351265439874567", "861234567890123"] |
+| BTS     | Base station identifier (numbers only, typically 12-15 digits)       | ["4600112348765", "4600298765432"]     |
 
-* 接口示例
-1. 新增用户组
+* Interface Examples
+1. Add User Group
 > `{
 >   "operation": "1",
 >   "type": "1",
@@ -40,7 +39,7 @@
 >   }
 > }`
 
-2. 删除用户组
+2. Delete User Group
 > `{
 >   "operation": "2",
 >   "type": "1",
@@ -58,78 +57,75 @@
 >   }
 > }`
 
-### 业务模板维护接口信息
-* 接口名称：新增/删除业务模板
-* 功能描述：为用户组绑定业务模板，每次只能对一个用户组绑定一个业务模板，如果存在一对多情况，多次调用该接口
+### Service Template Maintenance Interface Information
+* Interface Name: Add/Delete Service Template
+* Function Description: Bind service templates to user groups. Each call can only bind one service template to one user group. For one-to-many scenarios, call this interface multiple times.
 
-| 字段名                 | 类型    | 是否必填 | 说明                                                         |
+| Field Name                 | Type    | Required | Description                                                         |
 |---------------------|-------|------|------------------------------------------------------------|
-| operation           | int   | 是    | 操作类型（枚举值）：                                                 |
-|                     |       |      | 1 = ADD（新增业务模板）                                            |
-|                     |       |      | 2 = DELETE（删除业务模板）                                         |
-| target_group        | int   | 是    | 对象用户组 ID（如：1001、2005）                                      |
-| template_id         | int   | 是    | 业务模板 ID（如：5001、6003）                                       |
-| service_type        | int   | 是    | 用户组类型（枚举值）：                                                |
-|                     |       |      | 1 = DEFAULT（全部流量）                                          |
-|                     |       |      | 2 = DST_IP（目标 IP 地址）                                       |
-|                     |       |      | 3 = L7_PROTOCOL（七层协议）                                      |
-|                     |       |      | 4 = DOMAIN（域名）                                             |
-|                     |       |      | 5 = APP_CLASS（应用类别）                                        |
-|                     |       |      | 6 = APP（具体应用）                                              |
-|                     |       |      | 7 = URI（URI 路径及参数）                                         |
-|                     |       |      | 8 = CONTENT（内容特征）                                          |
-| service_element     | array | 是    | 成员列表，格式需符合service_type对应的业务规则（见 “业务模板规则”）                  |
-| template_priority   | int   | 是    | 业务模板优先级（数值越大优先级越高，如：1-10）                                  |
-| action              | int   | 是    | 动作类型（枚举值）：                                                 |
-|                     |       |      | 1 = ACL（访问控制）                                              |
-|                     |       |      | 2 = BW_LIMITATION（带宽限制）                                    |
-|                     |       |      | 3 = REDIRECT（重定向）                                          |
-|                     |       |      | 4 = MIRROR（流量镜像）                                           |
-| action_parameter    | array | 是    | 动作参数列表，格式需符合action对应的规则（见 “动作参数规则”）                        |
-| condition           | int   | 是    | 条件类型（枚举值）：                                                 |
-|                     |       |      | 1 = ALWAYS（永久生效）                                           |
-|                     |       |      | 2 = DURATION（按时长触发）                                        |
-|                     |       |      | 3 = DATE_TIME（按日期时间触发）                                     |
-|                     |       |      | 4 = REPEAT（按频率重复触发）                                        |
-|                     |       |      | 5 = VOLUME（按流量触发）                                          |
-| condition_parameter | array | 是    | 条件参数列表，格式需符合condition对应的规则（见 “条件参数规则”）；condition=1时可为空数组[] |
+| operation           | int   | Yes    | Operation Type (enum):                                                 |
+|                     |       |      | 1 = ADD (Add service template)                                            |
+|                     |       |      | 2 = DELETE (Delete service template)                                         |
+| target_group        | int   | Yes    | Target User Group ID (e.g., 1001, 2005)                                      |
+| template_id         | int   | Yes    | Service Template ID (e.g., 5001, 6003)                                       |
+| service_type        | int   | Yes    | User Group Type (enum):                                                |
+|                     |       |      | 1 = DEFAULT (All traffic)                                          |
+|                     |       |      | 2 = DST_IP (Destination IP address)                                       |
+|                     |       |      | 3 = L7_PROTOCOL (Layer 7 protocol)                                      |
+|                     |       |      | 4 = DOMAIN (Domain name)                                             |
+|                     |       |      | 5 = APP_CLASS (Application category)                                        |
+|                     |       |      | 6 = APP (Specific application)                                              |
+|                     |       |      | 7 = URI (URI path and parameters)                                         |
+|                     |       |      | 8 = CONTENT (Content characteristics)                                          |
+| service_element     | array | Yes    | Member list, format must comply with the business rules corresponding to service_type (see "Service Template Rules")                  |
+| template_priority   | int   | Yes    | Service Template Priority (Higher number means higher priority, e.g., 1-10)                                  |
+| action              | int   | Yes    | Action Type (enum):                                                 |
+|                     |       |      | 1 = ACL (Access Control)                                              |
+|                     |       |      | 2 = BW_LIMITATION (Bandwidth Limitation)                                    |
+|                     |       |      | 3 = REDIRECT (Redirect)                                          |
+|                     |       |      | 4 = MIRROR (Traffic Mirroring)                                           |
+| action_parameter    | array | Yes    | Action parameter list, format must comply with the rules corresponding to action (see "Action Parameter Rules")                        |
+| condition           | int   | Yes    | Condition Type (enum):                                                 |
+|                     |       |      | 1 = ALWAYS (Permanently effective)                                           |
+|                     |       |      | 2 = DURATION (Trigger by duration)                                        |
+|                     |       |      | 3 = DATE_TIME (Trigger by date/time)                                     |
+|                     |       |      | 4 = REPEAT (Trigger by frequency/repetition)                                        |
+|                     |       |      | 5 = VOLUME (Trigger by traffic volume)                                          |
+| condition_parameter | array | Yes    | Condition parameter list, format must comply with the rules corresponding to condition (see "Condition Parameter Rules"); Can be empty array [] when condition=1 |
 
+Service Template Rules
 
-业务模板规则
-
-| 业务模板类型      | 中文名称         | 格式要求                                                                      | 示例                                             |
+| Service Template Type      | Chinese Name         | Format Requirement                                                                      | Example                                             |
 |-------------|--------------|---------------------------------------------------------------------------|------------------------------------------------|
-| DEFAULT     | 未指定流量类型，全部流量 | 无特定格式，用于标识匹配全部流量（成员列表为空数组）                                                | []                                             |
-| DST_IP      | 目标 IP 地址     | 支持 IPv4（xxx.xxx.xxx.xxx）或 IPv6（xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx）格式 | ["192.168.100.1", "2001:db8::1234"]            |
-| L7_PROTOCOL | 七层协议         | 标准网络七层协议对应的预定义数值（如 1=HTTP、2=HTTPS、3=FTP 等）                                | [1, 2, 3, 4]                                   |
-| DOMAIN      | 域名           | 符合域名规范（由字母、数字、连字符组成，包含顶级域名，如.com、.cn 等）                                   | ["example.com", "baidu.com", "mail.qq.com"]    |
-| APP_CLASS   | 应用类别         | 应用分类对应的预定义数值（如 1=streaming、2=game、3=email 等）                              | [1, 2, 3, 4]                                   |
-| APP         | 具体应用         | 具体应用对应的预定义数值（如 1=youtube、2=whatsapp、3=facebook 等）                         | [1, 2, 3, 4]                                   |
-| URI         | URI 路径及参数    | 符合 URI 规范（可包含路径、查询参数、片段等，如 “/api/v1/user”“?id=123#part”）                  | ["/api/login", "?type=video", "/download#zip"] |
-| CONTENT     | 内容特征         | 流量内容中的特征字符串（可包含中文、英文、数字及符号，如 “verify_code=123”）                           | ["verify_code=123", "login", "file_size"]      |
+| DEFAULT     | Unspecified traffic type, all traffic | No specific format, used to identify matching all traffic (member list is empty array)                                                | []                                             |
+| DST_IP      | Destination IP Address     | Supports IPv4 (xxx.xxx.xxx.xxx) or IPv6 (xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx) format | ["192.168.100.1", "2001:db8::1234"]            |
+| L7_PROTOCOL | Layer 7 Protocol         | Predefined numerical values corresponding to standard network layer 7 protocols (e.g., 1=HTTP, 2=HTTPS, 3=FTP, etc.)                                | [1, 2, 3, 4]                                   |
+| DOMAIN      | Domain Name           | Complies with domain name specification (composed of letters, numbers, hyphens, includes top-level domain, e.g., .com, .cn, etc.)                                   | ["example.com", "baidu.com", "mail.qq.com"]    |
+| APP_CLASS   | Application Category         | Predefined numerical values corresponding to application classification (e.g., 1=streaming, 2=game, 3=email, etc.)                              | [1, 2, 3, 4]                                   |
+| APP         | Specific Application         | Predefined numerical values corresponding to specific applications (e.g., 1=youtube, 2=whatsapp, 3=facebook, etc.)                         | [1, 2, 3, 4]                                   |
+| URI         | URI Path and Parameters    | Complies with URI specification (can include path, query parameters, fragment, etc., e.g., "/api/v1/user", "?id=123#part")                  | ["/api/login", "?type=video", "/download#zip"] |
+| CONTENT     | Content Characteristics         | Characteristic strings in traffic content (can include Chinese, English, numbers, and symbols, e.g., "verify_code=123")                           | ["verify_code=123", "login", "file_size"]      |
 
+Action Parameter Rules
 
-动作参数规则
-
-| 动作类型          | 中文名称 | 参数说明                                          | 示例                                  |
+| Action Type          | Chinese Name | Parameter Description                                          | Example                                  |
 |---------------|------|-----------------------------------------------|-------------------------------------|
-| ACL           | 访问控制 | acl_action：访问控制动作（0=permit，放行；1=deny，封堵）      | [{"acl_action": 0}]                 |
-| BW_LIMITATION | 带宽限制 | ul_mbr：上行最大带宽（单位：kbps）；dl_mbr：下行最大带宽（单位：kbps） | [{"ul_mbr": 1000, "dl_mbr": 1000}]  |
-| REDIRECT      | 重定向  | redirect_to：重定向目的地（需为合法 URL 或域名）              | [{"redirect_to": "www.google.com"}] |
-| MIRROR        | 流量镜像 | mirror_to：镜像目标端口（如网络接口名 “eth10” 或端口编号）        | [{"mirror_to": "eth10"}]            |
+| ACL           | Access Control | acl_action: Access control action (0=permit, allow; 1=deny, block)      | [{"acl_action": 0}]                 |
+| BW_LIMITATION | Bandwidth Limitation | ul_mbr: Uplink maximum bandwidth (unit: kbps); dl_mbr: Downlink maximum bandwidth (unit: kbps) | [{"ul_mbr": 1000, "dl_mbr": 1000}]  |
+| REDIRECT      | Redirect  | redirect_to: Redirect destination (must be a valid URL or domain name)              | [{"redirect_to": "www.google.com"}] |
+| MIRROR        | Traffic Mirroring | mirror_to: Mirror target port (e.g., network interface name "eth10" or port number)        | [{"mirror_to": "eth10"}]            |
 
+Condition Parameter Rules
 
-条件参数规则
-
-| 条件类型      | 中文名称            | 参数说明                                                                  | 示例                                                                |
+| Condition Type      | Chinese Name            | Parameter Description                                                                  | Example                                                                |
 |-----------|-----------------|-----------------------------------------------------------------------|-------------------------------------------------------------------|
-| ALWAYS    | 无时间 / 场景限制，永久生效 | 无参数                                                         | []                                                                |
-| DURATION  | 按设定时长触发规则       | value：触发时长（单位：秒）                                                      | [300]                                                             |
-| DATE_TIME | 按指定日期 / 时间触发    | s_datetime：开始时间戳（Unix 时间戳）；e_datetime：结束时间戳（Unix 时间戳）                 | [{"s_datetime": 189999995, "e_datetime": 199999995}]              |
-| REPEAT    | 按设定频率重复触发       | weekly：每周触发的日期（1-7，对应周一至周日）；s_time：开始时间（0-23，小时）；e_time：结束时间（0-23，小时） | [{"weekly": [1,2,5,6], "s_time": [6,12,18], "e_time": [8,14,20]}] |
-| VOLUME    | 按流量大小或数量触发      | s_volume：起始流量（单位：KB）；e_volume：结束流量（单位：KB）                             | [{"s_volume": 10000, "e_volume": 20000}]                          |
+| ALWAYS    | No time/scenario restrictions, permanently effective | No parameters                                                         | []                                                                |
+| DURATION  | Trigger rule by set duration       | value: Trigger duration (unit: seconds)                                                      | [300]                                                             |
+| DATE_TIME | Trigger by specified date/time    | s_datetime: Start timestamp (Unix timestamp); e_datetime: End timestamp (Unix timestamp)                 | [{"s_datetime": 189999995, "e_datetime": 199999995}]              |
+| REPEAT    | Trigger by set frequency/repetition       | weekly: Days of the week to trigger (1-7, corresponding to Monday to Sunday); s_time: Start time (0-23, hour); e_time: End time (0-23, hour) | [{"weekly": [1,2,5,6], "s_time": [6,12,18], "e_time": [8,14,20]}] |
+| VOLUME    | Trigger by traffic volume or count      | s_volume: Start traffic volume (unit: KB); e_volume: End traffic volume (unit: KB)                             | [{"s_volume": 10000, "e_volume": 20000}]                          |
 
-接口示例
+Interface Example
 
 > `{
 >   "operation": 1,
@@ -142,4 +138,4 @@
 >   "action_parameter": [{"ul_mbr": 1000, "dl_mbr": 2000}],
 >   "condition": 1,
 >   "condition_parameter": []
-> }`
+> }
